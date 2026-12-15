@@ -47,17 +47,17 @@ SpillKV organizes hybrid recurrent–attention LLMs (e.g., Qwen3.5-9B and sparse
 | Model | Configuration | MMLU-Pro | IFEval | HumanEval | MATH-500 | GPQA-D | **Mean** |
 |---|---|---:|---:|---:|---:|---:|---:|
 | **Qwen3.5-9B** | Stock Full | 76.56 | **89.06** | 96.88 | 73.44 | 76.56 | 82.50 |
-| **Qwen3.5-9B** | **Dual-Mode Full** | **81.25** | 85.94 | **98.44** | **78.12** | **78.12** | **84.38** |
+| **Qwen3.5-9B** | **Dual-Mode Full** | **81.25** | 85.94 | **98.44** | **78.13** | **78.13** | **84.38** |
 | **Qwen3.5-9B** | Dual-Mode ($KV{=}2048$) | 75.00 | 85.94 | 96.88 | 71.88 | 71.88 | 80.31 |
 | **Qwen3.6-35B-A3B** | Stock Full | **75.00** | **79.69** | **98.44** | 71.88 | 79.69 | 80.94 |
-| **Qwen3.6-35B-A3B** | **Dual-Mode Full** | **75.00** | **79.69** | **98.44** | **78.12** | **84.38** | **83.13** |
+| **Qwen3.6-35B-A3B** | **Dual-Mode Full** | **75.00** | **79.69** | **98.44** | **78.13** | **84.38** | **83.13** |
 | **Qwen3.6-35B-A3B** | Dual-Mode ($KV{=}2048$) | 68.75 | 81.25 | 98.44 | 71.88 | 82.81 | 80.63 |
 
-### 2. Pillar II — Information Is Recoverable (4M Selective Recall & 1M Density Phase Diagram)
+### 2. Pillar II — Information Is Recoverable (4M Selective Recall & 1M Adaptive S-Curve)
 
-- **Leak-Free 128K Retrieval ($n=10$/task, 9B, $KV\le 768$):** **100.0%** S-NIAH, **90.0%** MK-NIAH-4, **100.0%** four-assignment single-chain Variable Tracking ($0/3$ question-only control on every task).
-- **4M Selective Passkey Recall ($5{,}461\times$ GQA Compression):** Compact pre-RoPE re-indexing achieves **3/3 substring (2/3 numeric-boundary)** passkey recall at 4,194,304 tokens on paired Qwen3.5-9B streams (flat **17.08 GiB**, **19.2K tok/s**) where $16\times$ YaRN collapses to **0/3 (0.0%)**, and **3/3 (100%)** across 1M, 2M, and 4M on Qwen3.6-35B-A3B (flat **34.17 GiB/dev**, **10.1K tok/s**).
-- **1M Memory Hierarchy Phase Diagram ($T=1\text{M}$, $KV\le 768$, $K=1 \to 10^4$):** L1+L2 sustains **100%** through $K=10$ with **0 lookups (0.26–0.48 s)** before saturating between $K=10$ and $K=100$; Full L0–L3 (RL) sustains **100%** through **$K=10{,}000$** (verified $16/16$ on a strict token-aligned $K=10{,}000$ audit).
+- **128K Retrieval ($n=10$/task, 9B, $KV\le 768$):** **100.0%** S-NIAH, **90.0%** MK-NIAH-4, **100.0%** four-assignment single-chain Variable Tracking ($0/3$ question-only control on every task).
+- **Paired 9-Depth 4M Passkey Recall ($5{,}461\times$ GQA Compression):** On identical 4,194,304-token Qwen3.5-9B streams across 10%–90% depth, compact pre-RoPE achieves **8/9 (88.9%)** numeric-boundary recall (**5/9** strict clean, flat **17.06 GiB**, **17.9K tok/s**) where $16\times$ YaRN collapses to **1/9 (11.1%)**. On Qwen3.6-35B-A3B, compact pre-RoPE reaches **3/3 (100%)** across 1M, 2M, and 4M (flat **34.17 GiB/dev**, **10.1K tok/s**).
+- **1M Density Phase Diagram & Adaptive Switching ($\approx 1\text{M}$ tokens, $KV\le 768$, $K=1 \to 10^4$):** Direct L0+L1+L2 ($S=4$) answers **100%** through $K=10$ with **0 lookups** before saturating at $K=100$; telemetry-aware **SpillKV L0–L3 (Adaptive RL)** sustains **100%** through **$K=10{,}000$** while shifting external tool calls smoothly from **0%** ($0.00\times$) at $K=1$ to **70%** ($0.70\times$) at $K=10$ and **100%** ($1.00\times$) for $K\ge 100$ (vs. always-100% lookups at $1.12\times$–$2.19\times$ for matched Frozen SlidingWin+L3), and achieves **100/100/100%** on 1M Hot/Cold/Overwrite with **0% tools on Hot**.
 
 <p align="center">
   <img src="assets/fig_phase_diagram.png" width="100%" alt="1M Memory Hierarchy Phase Diagram"/>
@@ -76,7 +76,7 @@ SpillKV organizes hybrid recurrent–attention LLMs (e.g., Qwen3.5-9B and sparse
 | **Qwen3.6-35B-A3B** | AA-LCR 100K ($n=24$) | 10.5 | 6.7 | **13.4** |
 | **Qwen3.6-35B-A3B** | LongBench-v2 All / Code | 25.0 / **33.3** | 20.8 / 0.0 | **29.2 / 33.3** |
 | **Qwen3.6-35B-A3B** | $\infty$Bench Code.Debug ($n=8$) | **37.5** | 0.0 | 12.5 |
-| **Qwen3.6-35B-A3B** | LongMemEval ($n=24$, calls) | 20.5 (1.62) | 38.3 (1.79) | **45.3** (1.88, +24.8 pts) |
+| **Qwen3.6-35B-A3B** | LongMemEval ($n=24$, calls) | 20.5 (1.62) | 38.3 (1.79) | **45.3** (1.88, +24.8 pts; 56.7 Full-GQA ref) |
 
 ---
 
