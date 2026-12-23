@@ -1,3 +1,42 @@
+![Ovia Inc — the SpillKV four-tier memory architecture, from the upstream repository](assets/fig1_paradigm.png)
+
+# Ovia Inc — SpillKV fork
+
+**Fork note.** This repository is a fork of [Yingming-Mao/SpillKV](https://github.com/Yingming-Mao/SpillKV), held in the Ovia Inc collection for the long-context inference lane. Upstream credit stays with Yingming Mao and Siyuan Feng (Xi'an Jiaotong University and Shanghai Innovation Institute). Licence: Apache License 2.0, preserved from upstream; the upstream LICENSE file is the short form that incorporates the Apache 2.0 terms by reference, with the copyright line naming the two authors.
+
+OVIA is a studio and a lab that designs, builds and runs technology for anyone, in any domain: systems that answer, learn, create, immerse, secure and last, all of it managed end to end.
+
+## What this is
+
+SpillKV is the code home of the paper "Forgetting Is Affordable When Information Is Recoverable: Unbounded-Context Hybrid LLMs with O(1) GPU Memory" (arXiv 2612.24831). The design splits long-context memory into four tiers: L0, a small recent window with pinned sink tokens; L1, a fixed-size recurrent summary carried by the Gated DeltaNet layers of a hybrid backbone; L2, a bounded store of verbatim passages held as eight-token pages; and L3, the full transcript kept as plain text on the host, searched and re-read on demand. GPU state stays constant as context grows: the paper reports 73.5 to 76.9 MiB per request at prefill and a flat 17.03 GiB per device from 1M to 4M tokens on Qwen3.5-9B. At fork time the upstream repository is a landing page: README, licence and two figures, with the training and inference code, the adapters and the kernel all marked coming soon on the upstream release checklist, and no weights in the companion Hugging Face repository yet.
+
+## Story
+
+The pattern this fork records is the recoverable-forgetting pattern: a long-context system that stays inside a fixed memory budget by keeping verbatim text outside the GPU and reading it back only when a question needs it. That shape matters wherever OVIA work runs long documents, long transcripts or long agent histories on modest hardware. We forked SpillKV on Dec 22, 2026, on Ja's develop order, days after the preprint and the repository appeared. The fork claims nothing beyond curation: the method, the numbers and the release schedule are the authors' work, and the upstream code release had not landed at fork time. A first OVIA-side prototype of the tier logic, built locally from the paper's description and clearly marked where stand-ins replace trained components, is recorded in our develop notes.
+
+## What we hold it for
+
+- The tier design: constant GPU state, verbatim memory outside the GPU, and re-reading as a first-class operation.
+- The measurement design: paired passkey recall at set depths, scored boundary-exact and strict, as the honest test of any long-context claim.
+- A watch on the upstream release checklist: code, adapters and kernel landing would change what a build can stand on.
+- A reference base for the local tier-logic prototype and its recall harness in the OVIA long-context inference lane.
+
+## Version française — section Ovia
+
+**Note de fork.** Ce dépôt est un fork de [Yingming-Mao/SpillKV](https://github.com/Yingming-Mao/SpillKV), conservé dans la collection Ovia Inc pour le volet de l'inférence à long contexte. Le crédit en amont revient à Yingming Mao et Siyuan Feng (Université Xi'an Jiaotong et Shanghai Innovation Institute). Licence : Apache License 2.0, préservée depuis le dépôt en amont ; le fichier LICENSE en amont est la forme courte qui incorpore les conditions Apache 2.0 par référence, avec la ligne de copyright au nom des deux auteurs.
+
+OVIA est un studio et un laboratoire qui conçoit, construit et exploite des technologies pour tous, dans tous les domaines : des systèmes qui répondent, apprennent, créent, immergent, sécurisent et durent, le tout géré de bout en bout.
+
+**Ce que c'est.** SpillKV est le dépôt de code de l'article « Forgetting Is Affordable When Information Is Recoverable » (arXiv 2612.24831). La conception divise la mémoire de long contexte en quatre niveaux : L0, une petite fenêtre récente avec jetons puits épinglés ; L1, un résumé récurrent de taille fixe porté par les couches Gated DeltaNet d'un squelette hybride ; L2, un stock borné de passages verbatim en pages de huit jetons ; et L3, la transcription complète conservée en texte brut sur la machine hôte, cherchée et relue à la demande. Au moment du fork, le dépôt en amont est une page de présentation : README, licence et deux figures, le code d'entraînement et d'inférence, les adaptateurs et le noyau étant annoncés comme à venir dans la liste de publication en amont.
+
+## Versión en español — sección Ovia
+
+**Nota de fork.** Este repositorio es un fork de [Yingming-Mao/SpillKV](https://github.com/Yingming-Mao/SpillKV), conservado en la colección Ovia Inc para el carril de inferencia de contexto largo. El crédito en origen corresponde a Yingming Mao y Siyuan Feng (Universidad Xi'an Jiaotong y Shanghai Innovation Institute). Licencia: Apache License 2.0, preservada desde el repositorio en origen; el archivo LICENSE en origen es la forma corta que incorpora los términos Apache 2.0 por referencia, con la línea de copyright a nombre de los dos autores.
+
+OVIA es un estudio y un laboratorio que diseña, construye y opera tecnología para cualquier persona, en cualquier dominio: sistemas que responden, aprenden, crean, sumergen, aseguran y duran, todo gestionado de principio a fin.
+
+**Qué es.** SpillKV es el repositorio de código del artículo «Forgetting Is Affordable When Information Is Recoverable» (arXiv 2612.24831). El diseño divide la memoria de contexto largo en cuatro niveles: L0, una ventana reciente pequeña con tokens sumidero fijados; L1, un resumen recurrente de tamaño fijo llevado por las capas Gated DeltaNet de un esqueleto híbrido; L2, un almacén acotado de pasajes literales en páginas de ocho tokens; y L3, la transcripción completa guardada como texto plano en la máquina anfitriona, buscada y releída bajo demanda. En el momento del fork, el repositorio en origen es una página de presentación: README, licencia y dos figuras, con el código de entrenamiento e inferencia, los adaptadores y el núcleo marcados como próximos en la lista de publicación en origen.
+
 # SpillKV: Forgetting Is Affordable When Information Is Recoverable
 
 <p align="center">
@@ -49,8 +88,8 @@ SpillKV organizes hybrid recurrent–attention LLMs (e.g., Qwen3.5-9B and sparse
 | **Qwen3.5-9B** | Stock Full | 76.56 | **89.06** | 96.88 | 73.44 | 76.56 | 82.50 |
 | **Qwen3.5-9B** | **Dual-Mode Full** | **81.25** | 85.94 | **98.44** | **78.13** | **78.13** | **84.38** |
 | **Qwen3.5-9B** | Dual-Mode ($KV{=}2048$) | 75.00 | 85.94 | 96.88 | 71.88 | 71.88 | 80.31 |
-| **Qwen3.6-35B-A3B** | Stock Full | **75.00** | **79.69** | **98.44** | 71.88 | 79.69 | 80.94 |
-| **Qwen3.6-35B-A3B** | **Dual-Mode Full** | **75.00** | **79.69** | **98.44** | **78.13** | **84.38** | **83.13** |
+| **Qwen3.6-35B-A3B** | Stock Full | 75.00 | 79.69 | **98.44** | 71.88 | 79.69 | 80.94 |
+| **Qwen3.6-35B-A3B** | **Dual-Mode Full** | **75.00** | 79.69 | **98.44** | **78.13** | **84.38** | **83.13** |
 | **Qwen3.6-35B-A3B** | Dual-Mode ($KV{=}2048$) | 68.75 | 81.25 | 98.44 | 71.88 | 82.81 | 80.63 |
 
 ### 2. Pillar II — Information Is Recoverable (4M Selective Recall & 1M Adaptive S-Curve)
